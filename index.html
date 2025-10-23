@@ -1,0 +1,1602 @@
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Evaluación 360</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+ <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="cache-icon" id="cacheIcon">
+    <button type="button" class="icon-btn" id="cacheIconBtn" title="Borrar cache">
+        <span>🗑️</span>
+    </button>
+    <div class="cache-tooltip" id="cacheTooltip">
+        Borrar cache y datos guardados
+    </div>
+</div>
+<div class="screen login-screen" id="loginScreen">
+    <div class="excel-upload-icon" id="excelUploadIcon">
+        <button type="button" class="icon-btn" id="excelIconBtn" title="Cargar estructura organizacional">
+            <span>📊</span>
+        </button>
+        <input type="file" id="excelFile" class="file-input" accept=".xlsx, .xls">
+        <div class="upload-tooltip" id="uploadTooltip">
+            <div class="file-name" id="fileName">No se ha seleccionado ningún archivo</div>
+            <div class="upload-status" id="uploadStatus"></div>
+        </div>
+        
+    </div>
+    <div class="evaluations-icon" id="evaluationsIcon">
+        <button type="button" class="icon-btn" id="evaluationsIconBtn" title="Ver evaluaciones guardadas">
+            <span>📋</span>
+        </button>
+        <div class="evaluations-tooltip" id="evaluationsTooltip">
+            Ver evaluaciones guardadas
+        </div>
+    </div>
+    
+    <div class="login-header">
+        <h1>EVALUACIÓN 360</h1>
+        <p>Sistema Integral de Evaluación</p>
+        <div class="login-subtitle">Plataforma de Desarrollo Profesional</div>
+    </div>
+    
+<div class="login-content">
+    <div class="login-form-container">
+        <div class="login-form">
+            <div class="form-group">
+                <label for="employeeId">Número de Empleado SAP</label>
+                <input type="text" id="employeeId" placeholder="Ingresa tu número de identificación">
+            </div>
+            
+            <button class="login-btn" id="accessBtn">
+                INICIAR EVALUACIÓN 360
+            </button>
+        </div>
+    </div>
+    <div class="login-graphic">
+        <div class="graphic-circle"></div>
+    </div>
+</div>
+    </div>
+</div>
+    <div class="screen selection-screen" id="selectionScreen">
+        <div class="selection-header">
+            <h1>Evaluación 360</h1>
+            <p>Seleccionar persona a evaluar</p>
+        </div>
+        <div class="selection-content">
+            <div class="selectors-column">
+                <div class="hierarchy-info" id="hierarchyInfo" style="display: none;">
+                    <h4>Estructura Organizacional Cargada</h4>
+                    <p id="hierarchyStats"></p>
+                </div>
+                <div class="dropdown-container">
+                    <label class="dropdown-label">Persona a evaluar</label>
+                    <button class="dropdown-btn" id="usuarioBtn" disabled>
+                        <span>Seleccionar Usuario</span>
+                        <i>▼</i>
+                    </button>
+                    <div class="dropdown-content" id="usuarioContent">
+                    </div>
+                </div>
+                
+                <div class="btn-container">
+                    <button class="btn reset-btn" id="resetBtn">Reiniciar Selección</button>
+                    <button class="btn continue-btn" id="continueBtn">Continuar</button>
+                </div>
+            </div>
+            <div class="info-column">
+                <div class="selected-info" id="selectedInfo">
+                    <div class="empty-state">
+                        <h3>Información de Selección</h3>
+                        <p>Selecciona una persona para evaluar y ver la información detallada</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="screen questions-screen" id="questionsScreen">
+        <div class="questions-header">
+            <h2>Evaluación 360</h2>
+            <p>Por favor, responde las siguientes preguntas</p>
+            <div class="progress-container">
+                <div class="progress-bar" id="progressBar"></div>
+            </div>
+        </div>
+        
+        <div class="questions-content" id="questionsContent">
+        </div>
+        
+        <div class="questions-navigation">
+            <button class="nav-btn" id="prevBtn" disabled>
+                <span>←</span> Anterior
+            </button>
+            <button class="nav-btn" id="nextBtn">
+                Siguiente <span>→</span>
+            </button>
+            <button class="nav-btn submit-btn" id="submitBtn" style="display: none;">
+                <span>✓</span> Enviar Evaluación
+            </button>
+        </div>
+    </div>
+    <div class="screen confirmation-screen" id="confirmationScreen">
+        <div class="confirmation-content">
+            <div class="confirmation-icon">✅</div>
+            <h2>¡Evaluación Completada! 🎉</h2>
+            <p>Tu evaluación 360 ha sido enviada correctamente.</p>
+            <p>Gracias por participar en este proceso de desarrollo profesional.</p>
+            <button class="back-btn" id="backBtn">Volver al Inicio</button>
+        </div>
+    </div>
+<div class="modal-overlay" id="evaluationsModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>Evaluaciones Guardadas</h2>
+            <button class="modal-close" id="modalClose">×</button>
+        </div>
+        <div class="modal-body">
+            <div class="evaluations-table-container" id="evaluationsTableContainer">
+            </div>
+        </div>
+        <div class="modal-footer">
+            <div class="evaluations-count" id="evaluationsCount">
+                0 evaluaciones encontradas
+            </div>
+            <button class="export-btn" id="exportExcelBtn">
+                📥 Descargar Excel
+            </button>
+        </div>
+    </div>
+</div>
+
+    <script>
+        let usuarioSeleccionado = null;
+        let respuestas = {};
+        let preguntaActual = 0;
+        let evaluadorSAP = '';
+        let estructuraJerarquica = null;
+        const loginScreen = document.getElementById('loginScreen');
+        const selectionScreen = document.getElementById('selectionScreen');
+        const questionsScreen = document.getElementById('questionsScreen');
+        const confirmationScreen = document.getElementById('confirmationScreen');
+        const accessBtn = document.getElementById('accessBtn');
+        const employeeIdInput = document.getElementById('employeeId');
+        const excelFileInput = document.getElementById('excelFile');
+        const fileInputBtn = document.getElementById('fileInputBtn');
+        const fileName = document.getElementById('fileName');
+        const uploadStatus = document.getElementById('uploadStatus');
+        const hierarchyInfo = document.getElementById('hierarchyInfo');
+        const hierarchyStats = document.getElementById('hierarchyStats');
+        const usuarioBtn = document.getElementById('usuarioBtn');
+        const usuarioContent = document.getElementById('usuarioContent');
+        const selectedInfo = document.getElementById('selectedInfo');
+        const resetBtn = document.getElementById('resetBtn');
+        const continueBtn = document.getElementById('continueBtn');
+        const backBtn = document.getElementById('backBtn');
+        const questionsContent = document.getElementById('questionsContent');
+        const progressBar = document.getElementById('progressBar');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const submitBtn = document.getElementById('submitBtn');
+        const excelUploadIcon = document.getElementById('excelUploadIcon');
+const excelIconBtn = document.getElementById('excelIconBtn');
+const uploadTooltip = document.getElementById('uploadTooltip');
+
+        const preguntasEvaluacion = [
+            {
+                id: 1,
+                texto: "¿Cómo calificarías las habilidades de comunicación del evaluado?",
+                categoria: "Comunicación"
+            },
+            {
+                id: 2,
+                texto: "¿Qué tan efectivo es el evaluado en el trabajo en equipo?",
+                categoria: "Colaboración"
+            },
+            {
+                id: 3,
+                texto: "¿Cómo valoras la capacidad de liderazgo del evaluado?",
+                categoria: "Liderazgo"
+            },
+            {
+                id: 4,
+                texto: "¿Qué tan proactivo/a es el evaluado en la resolución de problemas?",
+                categoria: "Proactividad"
+            },
+            {
+                id: 5,
+                texto: "¿Cómo calificarías la capacidad de adaptación del evaluado a los cambios?",
+                categoria: "Adaptabilidad"
+            },
+            {
+                id: 6,
+                texto: "¿Qué tan bien maneja el evaluado los plazos y la gestión del tiempo?",
+                categoria: "Gestión del tiempo"
+            },
+            {
+                id: 7,
+                texto: "¿Cómo valoras la calidad del trabajo que realiza el evaluado?",
+                categoria: "Calidad del trabajo"
+            },
+            {
+                id: 8,
+                texto: "¿Qué tan comprometido/a está el evaluado con los objetivos del equipo?",
+                categoria: "Compromiso"
+            }
+        ];
+
+function procesarArchivoExcel(archivo) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        
+        reader.onload = function(e) {
+            try {
+                const data = new Uint8Array(e.target.result);
+                const workbook = XLSX.read(data, { type: 'array' });
+                
+                console.log("Hojas disponibles:", workbook.SheetNames);
+                const primeraHoja = workbook.Sheets[workbook.SheetNames[0]];
+                const datosJson = XLSX.utils.sheet_to_json(primeraHoja, { 
+                    header: 1,
+                    defval: "", 
+                    blankrows: true
+                });
+                
+                console.log("Datos parseados del Excel:", datosJson);
+                const estructura = procesarEstructuraJerarquica(datosJson);
+                resolve(estructura);
+            } catch (error) {
+                console.error("Error al procesar Excel:", error);
+                reject(error);
+            }
+        };
+        reader.onerror = function() {
+            reject(new Error('Error al leer el archivo'));
+        };
+        reader.readAsArrayBuffer(archivo);
+    });
+}
+function procesarEstructuraJerarquica(datos) {
+    const estructura = {
+        coordinadores: [],
+        supervisores: [],
+        agentes: []
+    };
+    
+    let coordinadorActual = null;
+    let supervisorActual = null;
+    
+    console.log("Datos crudos del Excel:", datos);
+    for (let i = 1; i < datos.length; i++) {
+        const fila = datos[i];
+        if (!fila || fila.length < 3) continue;
+        
+        console.log(`Procesando fila ${i}:`, fila);
+        const coordValue = fila[0] !== undefined && fila[0] !== null ? fila[0].toString().trim() : '';
+        const superValue = fila[1] !== undefined && fila[1] !== null ? fila[1].toString().trim() : '';
+        const agenteValue = fila[2] !== undefined && fila[2] !== null ? fila[2].toString().trim() : '';
+        
+        console.log(`Valores procesados - Coord: "${coordValue}", Super: "${superValue}", Agente: "${agenteValue}"`);
+        if (coordValue && coordValue !== '') {
+            coordinadorActual = {
+                sap: coordValue,
+                nombre: `Coordinador ${coordValue}`,
+                supervisores: []
+            };
+            const coordExistente = estructura.coordinadores.find(c => c.sap === coordValue);
+            if (!coordExistente) {
+                estructura.coordinadores.push(coordinadorActual);
+            } else {
+                coordinadorActual = coordExistente;
+            }
+            supervisorActual = null;
+            console.log(`Coordinador: ${coordinadorActual.sap}`);
+        }
+        if (superValue && superValue !== '') {
+            supervisorActual = {
+                sap: superValue,
+                nombre: `Supervisor ${superValue}`,
+                coordinador: coordinadorActual,
+                agentes: []
+            };
+
+            const superExistente = estructura.supervisores.find(s => s.sap === superValue);
+            if (!superExistente) {
+                estructura.supervisores.push(supervisorActual);
+                if (coordinadorActual) {
+                    const superEnCoord = coordinadorActual.supervisores.find(s => s.sap === superValue);
+                    if (!superEnCoord) {
+                        coordinadorActual.supervisores.push(supervisorActual);
+                    }
+                }
+            } else {
+                supervisorActual = superExistente;
+            }
+            console.log(`Supervisor: ${supervisorActual.sap} bajo coordinador: ${coordinadorActual?.sap}`);
+        }
+        if (agenteValue && agenteValue !== '') {
+            const agente = {
+                sap: agenteValue,
+                nombre: `Agente ${agenteValue}`,
+                supervisor: supervisorActual
+            };
+
+            const agenteExistente = estructura.agentes.find(a => a.sap === agenteValue);
+            if (!agenteExistente) {
+                estructura.agentes.push(agente);
+                if (supervisorActual) {
+                    const agenteEnSuper = supervisorActual.agentes.find(a => a.sap === agenteValue);
+                    if (!agenteEnSuper) {
+                        supervisorActual.agentes.push(agente);
+                    }
+                }
+            }
+            console.log(`Agente: ${agente.sap} bajo supervisor: ${supervisorActual?.sap}`);
+        }
+    }
+    
+    console.log("Estructura final procesada:", estructura);
+    console.log("=== RESUMEN ESTRUCTURA ===");
+    console.log("Coordinadores:", estructura.coordinadores.map(c => c.sap));
+    console.log("Supervisores:", estructura.supervisores.map(s => s.sap));
+    console.log("Agentes:", estructura.agentes.map(a => a.sap));
+    
+    return estructura;
+}
+function guardarExcelEnLocalStorage(archivo, estructura) {
+    return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            // Crear una copia limpia de la estructura sin referencias circulares
+            const estructuraLimpia = limpiarEstructuraCircular(estructura);
+            
+            const fileData = {
+                nombre: archivo.name,
+                fechaCarga: new Date().toISOString(),
+                datos: e.target.result, // Datos en base64
+                estructura: estructuraLimpia
+            };
+            localStorage.setItem('excelEstructura', JSON.stringify(fileData));
+            resolve(fileData);
+        };
+        reader.readAsDataURL(archivo);
+    });
+}
+
+// Función para limpiar referencias circulares
+function limpiarEstructuraCircular(estructura) {
+    // Crear una copia profunda sin las referencias circulares
+    const estructuraLimpia = {
+        coordinadores: [],
+        supervisores: [],
+        agentes: []
+    };
+    
+    // Limpiar coordinadores
+    estructura.coordinadores.forEach(coord => {
+        const coordLimpio = {
+            sap: coord.sap,
+            nombre: coord.nombre,
+            supervisores: []
+        };
+        
+        // Agregar supervisores sin la referencia al coordinador
+        if (coord.supervisores) {
+            coord.supervisores.forEach(supervisor => {  // Cambié 'super' por 'supervisor'
+                coordLimpio.supervisores.push({
+                    sap: supervisor.sap,
+                    nombre: supervisor.nombre,
+                    agentes: supervisor.agentes ? supervisor.agentes.map(agente => ({
+                        sap: agente.sap,
+                        nombre: agente.nombre
+                    })) : []
+                });
+            });
+        }
+        
+        estructuraLimpia.coordinadores.push(coordLimpio);
+    });
+    
+    // Limpiar supervisores
+    estructura.supervisores.forEach(supervisor => {  // Cambié 'super' por 'supervisor'
+        const supervisorLimpio = {  // Cambié 'superLimpio' por 'supervisorLimpio'
+            sap: supervisor.sap,
+            nombre: supervisor.nombre,
+            coordinadorSap: supervisor.coordinador ? supervisor.coordinador.sap : null,
+            agentes: []
+        };
+        
+        // Agregar agentes sin la referencia al supervisor
+        if (supervisor.agentes) {
+            supervisor.agentes.forEach(agente => {
+                supervisorLimpio.agentes.push({
+                    sap: agente.sap,
+                    nombre: agente.nombre
+                });
+            });
+        }
+        
+        estructuraLimpia.supervisores.push(supervisorLimpio);
+    });
+    
+    // Limpiar agentes
+    estructura.agentes.forEach(agente => {
+        const agenteLimpio = {
+            sap: agente.sap,
+            nombre: agente.nombre,
+            supervisorSap: agente.supervisor ? agente.supervisor.sap : null
+        };
+        
+        estructuraLimpia.agentes.push(agenteLimpio);
+    });
+    
+    return estructuraLimpia;
+}
+
+// Agregar esta función al código JavaScript
+function borrarCache() {
+    if (confirm('¿Estás seguro de que quieres borrar todo el cache? Esto eliminará:\n\n• Archivo Excel cargado\n• Evaluaciones guardadas\n• Agentes designados\n\nEsta acción no se puede deshacer.')) {
+        // Limpiar localStorage
+        localStorage.removeItem('excelEstructura');
+        localStorage.removeItem('evaluaciones360');
+        localStorage.removeItem('evaluaciones360_min');
+        localStorage.removeItem('agentesDesignados');
+        
+        // Resetear variables
+        estructuraJerarquica = null;
+        
+        // Actualizar UI
+        fileName.textContent = 'No se ha seleccionado ningún archivo';
+        uploadStatus.textContent = '';
+        uploadStatus.className = '';
+        hierarchyInfo.style.display = 'none';
+        
+        // Resetear login
+        resetLoginInput();
+        
+        alert('✅ Cache borrado correctamente');
+        
+        // Recargar la página para aplicar cambios
+        location.reload();
+    }
+}
+
+// Agregar este event listener en la función init()
+document.getElementById('cacheIconBtn').addEventListener('click', borrarCache);
+
+function cargarExcelDesdeLocalStorage() {
+    const excelGuardado = localStorage.getItem('excelEstructura');
+    if (!excelGuardado) return null;
+    
+    try {
+        const fileData = JSON.parse(excelGuardado);
+        
+        // Verificar si el archivo fue cargado hace menos de 7 días (opcional)
+        const fechaCarga = new Date(fileData.fechaCarga);
+        const hoy = new Date();
+        const diferenciaDias = (hoy - fechaCarga) / (1000 * 60 * 60 * 24);
+        
+        if (diferenciaDias > 7) {
+            // Archivo muy viejo, eliminar
+            localStorage.removeItem('excelEstructura');
+            return null;
+        }
+        
+        // Reconstruir la estructura con las relaciones
+        fileData.estructura = reconstruirEstructura(fileData.estructura);
+        return fileData;
+    } catch (error) {
+        console.error('Error al cargar Excel guardado:', error);
+        localStorage.removeItem('excelEstructura');
+        return null;
+    }
+}
+
+// Función para reconstruir las relaciones después de cargar desde localStorage
+function reconstruirEstructura(estructuraLimpia) {
+    const estructura = {
+        coordinadores: [],
+        supervisores: [],
+        agentes: []
+    };
+    
+    // Reconstruir coordinadores
+    estructuraLimpia.coordinadores.forEach(coordLimpio => {
+        const coordinador = {
+            sap: coordLimpio.sap,
+            nombre: coordLimpio.nombre,
+            supervisores: []
+        };
+        
+        // Reconstruir supervisores del coordinador
+        coordLimpio.supervisores.forEach(supervisorLimpio => {  // Cambié 'superLimpio' por 'supervisorLimpio'
+            const supervisor = {
+                sap: supervisorLimpio.sap,
+                nombre: supervisorLimpio.nombre,
+                coordinador: coordinador,
+                agentes: []
+            };
+
+            supervisorLimpio.agentes.forEach(agenteLimpio => {
+                const agente = {
+                    sap: agenteLimpio.sap,
+                    nombre: agenteLimpio.nombre,
+                    supervisor: supervisor
+                };
+                supervisor.agentes.push(agente);
+                estructura.agentes.push(agente);
+            });
+            
+            coordinador.supervisores.push(supervisor);
+            estructura.supervisores.push(supervisor);
+        });
+        
+        estructura.coordinadores.push(coordinador);
+    });
+    
+    estructuraLimpia.supervisores.forEach(supervisorLimpio => { 
+        const existe = estructura.supervisores.find(s => s.sap === supervisorLimpio.sap);
+        if (!existe && supervisorLimpio.coordinadorSap) {
+            const coordinador = estructura.coordinadores.find(c => c.sap === supervisorLimpio.coordinadorSap);
+            if (coordinador) {
+                const supervisor = {
+                    sap: supervisorLimpio.sap,
+                    nombre: supervisorLimpio.nombre,
+                    coordinador: coordinador,
+                    agentes: []
+                };
+                
+                // Reconstruir agentes
+                supervisorLimpio.agentes.forEach(agenteLimpio => {
+                    const agente = {
+                        sap: agenteLimpio.sap,
+                        nombre: agenteLimpio.nombre,
+                        supervisor: supervisor
+                    };
+                    supervisor.agentes.push(agente);
+                    estructura.agentes.push(agente);
+                });
+                
+                coordinador.supervisores.push(supervisor);
+                estructura.supervisores.push(supervisor);
+            }
+        }
+    });
+
+    estructuraLimpia.agentes.forEach(agenteLimpio => {
+        const existe = estructura.agentes.find(a => a.sap === agenteLimpio.sap);
+        if (!existe && agenteLimpio.supervisorSap) {
+            const supervisor = estructura.supervisores.find(s => s.sap === agenteLimpio.supervisorSap);
+            if (supervisor) {
+                const agente = {
+                    sap: agenteLimpio.sap,
+                    nombre: agenteLimpio.nombre,
+                    supervisor: supervisor
+                };
+                supervisor.agentes.push(agente);
+                estructura.agentes.push(agente);
+            }
+        }
+    });
+    
+    return estructura;
+}
+function calcularPromedio(respuestas) {
+    const valores = Object.values(respuestas).filter(val => typeof val === 'number');
+    if (valores.length === 0) return 0;
+    
+    const suma = valores.reduce((total, valor) => total + valor, 0);
+    return (suma / valores.length).toFixed(1);
+}
+
+function calcularPuntajesPorCategoria(respuestas) {
+    const categorias = {};
+    
+    preguntasEvaluacion.forEach(pregunta => {
+        if (!categorias[pregunta.categoria]) {
+            categorias[pregunta.categoria] = {
+                total: 0,
+                count: 0
+            };
+        }
+        
+        if (respuestas[pregunta.id]) {
+            categorias[pregunta.categoria].total += respuestas[pregunta.id];
+            categorias[pregunta.categoria].count++;
+        }
+    });
+    
+    const promedios = {};
+    Object.keys(categorias).forEach(categoria => {
+        if (categorias[categoria].count > 0) {
+            promedios[categoria] = (categorias[categoria].total / categorias[categoria].count).toFixed(1);
+        }
+    });
+    
+    return promedios;
+}
+function obtenerPersonasAEvaluar(sapEvaluador, estructura) {
+    const personasAEvaluar = [];
+
+    console.log("=== BÚSQUEDA DETALLADA ===");
+    console.log("Buscando evaluador SAP:", sapEvaluador);
+    let evaluador = null;
+    let rolEvaluador = '';
+    evaluador = estructura.coordinadores.find(c => c.sap.toString() === sapEvaluador.toString());
+    if (evaluador) {
+        console.log("✅ Encontrado como COORDINADOR:", evaluador);
+        rolEvaluador = 'coordinador';
+        return personasAEvaluar;
+    }
+    evaluador = estructura.supervisores.find(s => s.sap.toString() === sapEvaluador.toString());
+    if (evaluador) {
+        console.log("✅ Encontrado como SUPERVISOR:", evaluador);
+        rolEvaluador = 'supervisor';
+        if (evaluador.coordinador) {
+            if (!yaFueEvaluado(sapEvaluador, evaluador.coordinador.sap)) {
+                personasAEvaluar.push({
+                    sap: evaluador.coordinador.sap,
+                    nombre: evaluador.coordinador.nombre,
+                    rol: 'coordinador',
+                    relacion: 'Mi coordinador directo',
+                    evaluado: false
+                });
+            } else {
+                personasAEvaluar.push({
+                    sap: evaluador.coordinador.sap,
+                    nombre: evaluador.coordinador.nombre,
+                    rol: 'coordinador',
+                    relacion: 'Mi coordinador directo',
+                    evaluado: true
+                });
+            }
+            console.log("Coordinador a evaluar:", evaluador.coordinador.sap);
+        }
+
+        // 2) Agregar compañeros supervisores que pertenezcan al mismo coordinador
+        if (evaluador.coordinador && Array.isArray(evaluador.coordinador.supervisores)) {
+            evaluador.coordinador.supervisores.forEach(s => {
+                // excluir al propio evaluador
+                if (s.sap.toString() !== evaluador.sap.toString()) {
+                    // Verificar si ya fue evaluado antes de agregar
+                    if (!yaFueEvaluado(sapEvaluador, s.sap)) {
+                        personasAEvaluar.push({
+                            sap: s.sap,
+                            nombre: s.nombre,
+                            rol: 'supervisor',
+                            relacion: 'Compañero (mismo coordinador)',
+                            evaluado: false
+                        });
+                    } else {
+                        personasAEvaluar.push({
+                            sap: s.sap,
+                            nombre: s.nombre,
+                            rol: 'supervisor',
+                            relacion: 'Compañero (mismo coordinador)',
+                            evaluado: true
+                        });
+                    }
+                }
+            });
+        }
+
+        return personasAEvaluar;
+    }
+    
+// Buscar en agentes
+evaluador = estructura.agentes.find(a => a.sap.toString() === sapEvaluador.toString());
+if (evaluador) {
+    console.log("✅ Encontrado como AGENTE:", evaluador);
+    rolEvaluador = 'agente';
+    
+    // 1) Agregar el supervisor directo (si existe) - SOLO si está designado
+    if (evaluador.supervisor) {
+        const estaDesignado = puedeEvaluarSupervisor(sapEvaluador, evaluador.supervisor.sap);
+        
+        if (estaDesignado) {
+            // Verificar si ya fue evaluado antes de agregar
+            if (!yaFueEvaluado(sapEvaluador, evaluador.supervisor.sap)) {
+                personasAEvaluar.push({
+                    sap: evaluador.supervisor.sap,
+                    nombre: evaluador.supervisor.nombre,
+                    rol: 'supervisor',
+                    relacion: 'Mi supervisor directo',
+                    evaluado: false,
+                    designado: true
+                });
+                console.log(`✅ Agente ${sapEvaluador} ESTÁ designado para evaluar a supervisor ${evaluador.supervisor.sap}`);
+            } else {
+                personasAEvaluar.push({
+                    sap: evaluador.supervisor.sap,
+                    nombre: evaluador.supervisor.nombre,
+                    rol: 'supervisor',
+                    relacion: 'Mi supervisor directo',
+                    evaluado: true,
+                    designado: true
+                });
+            }
+        } else {
+            console.log(`❌ Agente ${sapEvaluador} NO está designado para evaluar a supervisor ${evaluador.supervisor.sap}`);
+        }
+        console.log("Supervisor a evaluar:", evaluador.supervisor.sap);
+    }
+    
+    // 2) Agregar compañeros agentes que pertenezcan al mismo supervisor
+    if (evaluador.supervisor && Array.isArray(evaluador.supervisor.agentes)) {
+        evaluador.supervisor.agentes.forEach(a => {
+            if (a.sap.toString() !== evaluador.sap.toString()) {
+                // Verificar si ya fue evaluado antes de agregar
+                if (!yaFueEvaluado(sapEvaluador, a.sap)) {
+                    personasAEvaluar.push({
+                        sap: a.sap,
+                        nombre: a.nombre,
+                        rol: 'agente',
+                        relacion: 'Compañero (mismo supervisor)',
+                        evaluado: false,
+                        designado: true // Los compañeros siempre pueden evaluarse entre sí
+                    });
+                } else {
+                    personasAEvaluar.push({
+                        sap: a.sap,
+                        nombre: a.nombre,
+                        rol: 'agente',
+                        relacion: 'Compañero (mismo supervisor)',
+                        evaluado: true,
+                        designado: true
+                    });
+                }
+            }
+        });
+    }
+
+    return personasAEvaluar;
+}
+    
+    console.log("❌ NO encontrado en ninguna categoría");
+    console.log("Coordinadores disponibles:", estructura.coordinadores.map(c => c.sap));
+    console.log("Supervisores disponibles:", estructura.supervisores.map(s => s.sap));
+    console.log("Agentes disponibles:", estructura.agentes.map(a => a.sap));
+
+    return personasAEvaluar;
+}
+function guardarResultados() {
+    const usuarioParaGuardar = {
+        sap: usuarioSeleccionado.sap,
+        nombre: usuarioSeleccionado.nombre,
+        rol: usuarioSeleccionado.rol,
+        relacion: usuarioSeleccionado.relacion
+    };
+
+    const evaluacionCompleta = {
+        id: Date.now(), 
+        fecha: new Date().toLocaleString('es-ES'),
+        evaluado: usuarioParaGuardar,
+        respuestas: { ...respuestas },
+        promedio: calcularPromedio(respuestas),
+        categorias: calcularPuntajesPorCategoria(respuestas),
+        evaluadorSAP: evaluadorSAP,
+        relacion: usuarioSeleccionado.relacion
+    };
+    
+    let evaluacionesGuardadas = JSON.parse(localStorage.getItem('evaluaciones360')) || [];
+    evaluacionesGuardadas.push(evaluacionCompleta);
+    
+    try {
+        localStorage.setItem('evaluaciones360', JSON.stringify(evaluacionesGuardadas));
+        console.log("✅ Evaluación guardada correctamente");
+        return evaluacionCompleta;
+    } catch (error) {
+        console.error("❌ Error al guardar evaluación:", error);
+        const evaluacionMinima = {
+            id: Date.now(),
+            fecha: new Date().toLocaleString('es-ES'),
+            evaluadoSAP: usuarioSeleccionado.sap,
+            evaluadoNombre: usuarioSeleccionado.nombre,
+            evaluadoRol: usuarioSeleccionado.rol,
+            evaluadorSAP: evaluadorSAP,
+            promedio: calcularPromedio(respuestas),
+            relacion: usuarioSeleccionado.relacion
+        };
+        
+        let evaluacionesMinimas = JSON.parse(localStorage.getItem('evaluaciones360_min')) || [];
+        evaluacionesMinimas.push(evaluacionMinima);
+        localStorage.setItem('evaluaciones360_min', JSON.stringify(evaluacionesMinimas));
+        
+        return evaluacionMinima;
+    }
+}
+
+// Función para seleccionar y guardar agentes designados para cada supervisor
+function inicializarAgentesDesignados() {
+    if (!estructuraJerarquica) return;
+    
+    let agentesDesignados = JSON.parse(localStorage.getItem('agentesDesignados')) || {};
+    let necesitaGuardar = false;
+    
+    // Para cada supervisor, seleccionar 5 agentes aleatorios de su equipo
+    estructuraJerarquica.supervisores.forEach(supervisor => {
+        const supervisorKey = supervisor.sap.toString();
+        
+        // Si no existen agentes designados para este supervisor, crearlos
+        if (!agentesDesignados[supervisorKey] || agentesDesignados[supervisorKey].length === 0) {
+            const agentesDelSupervisor = estructuraJerarquica.agentes.filter(
+                agente => agente.supervisor && agente.supervisor.sap === supervisor.sap
+            );
+            
+            if (agentesDelSupervisor.length > 0) {
+                // Seleccionar máximo 5 agentes aleatorios
+                const agentesSeleccionados = seleccionarAgentesAleatorios(agentesDelSupervisor, 5);
+                agentesDesignados[supervisorKey] = agentesSeleccionados.map(a => a.sap);
+                necesitaGuardar = true;
+                
+                console.log(`🔄 Agentes designados para supervisor ${supervisor.sap}:`, agentesDesignados[supervisorKey]);
+            }
+        }
+    });
+    
+    // Guardar si se hicieron cambios
+    if (necesitaGuardar) {
+        localStorage.setItem('agentesDesignados', JSON.stringify(agentesDesignados));
+        console.log('✅ Agentes designados guardados en localStorage');
+    }
+    
+    return agentesDesignados;
+}
+
+// Función para seleccionar agentes aleatorios
+function seleccionarAgentesAleatorios(agentes, maxSeleccion) {
+    const agentesCopia = [...agentes];
+    const seleccionados = [];
+    
+    // Mezclar array aleatoriamente
+    for (let i = agentesCopia.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [agentesCopia[i], agentesCopia[j]] = [agentesCopia[j], agentesCopia[i]];
+    }
+    
+    // Seleccionar hasta maxSeleccion agentes
+    for (let i = 0; i < Math.min(maxSeleccion, agentesCopia.length); i++) {
+        seleccionados.push(agentesCopia[i]);
+    }
+    
+    return seleccionados;
+}
+
+// Función para verificar si un agente está designado para evaluar a un supervisor
+function puedeEvaluarSupervisor(agenteSAP, supervisorSAP) {
+    const agentesDesignados = JSON.parse(localStorage.getItem('agentesDesignados')) || {};
+    const agentesDelSupervisor = agentesDesignados[supervisorSAP.toString()] || [];
+    
+    return agentesDelSupervisor.includes(agenteSAP.toString());
+}
+
+// Función para verificar si un SAP existe en la estructura
+function existeSAPEnEstructura(sap) {
+    if (!estructuraJerarquica) return false;
+    
+    const sapStr = sap.toString();
+    
+    // Buscar en coordinadores
+    const esCoordinador = estructuraJerarquica.coordinadores.some(c => c.sap.toString() === sapStr);
+    if (esCoordinador) return true;
+    
+    // Buscar en supervisores
+    const esSupervisor = estructuraJerarquica.supervisores.some(s => s.sap.toString() === sapStr);
+    if (esSupervisor) return true;
+    
+    // Buscar en agentes
+    const esAgente = estructuraJerarquica.agentes.some(a => a.sap.toString() === sapStr);
+    if (esAgente) return true;
+    
+    return false;
+}
+
+function yaFueEvaluado(evaluadorSAP, evaluadoSAP) {
+    const evaluacionesGuardadas = JSON.parse(localStorage.getItem('evaluaciones360')) || [];
+    
+    // Buscar si existe una evaluación del mismo evaluador hacia el mismo evaluado
+    return evaluacionesGuardadas.some(evaluacion => 
+        evaluacion.evaluadorSAP === evaluadorSAP && 
+        evaluacion.evaluado.sap === evaluadoSAP
+    );
+}
+function cargarPersonasAEvaluar(personas) {
+    usuarioContent.innerHTML = '';
+    
+    if (personas.length === 0) {
+        const item = document.createElement('div');
+        item.className = 'dropdown-item';
+        item.textContent = 'No hay personas disponibles para evaluar';
+        item.style.color = '#a0aec0';
+        item.style.cursor = 'not-allowed';
+        usuarioContent.appendChild(item);
+        return;
+    }
+    
+    personas.forEach(persona => {
+        const item = document.createElement('div');
+        const noDesignado = persona.rol === 'supervisor' && persona.designado === false;
+        item.className = `dropdown-item ${persona.evaluado ? 'evaluated-item' : ''} ${noDesignado ? 'not-designated-item' : ''}`;
+        
+        const badgeClass = `role-badge role-${persona.rol}`;
+        
+        item.innerHTML = `
+            <div>
+                <strong>${persona.nombre}</strong>
+                <span class="${badgeClass}">${persona.rol.toUpperCase()}</span>
+                ${persona.evaluado ? '<span class="evaluated-badge">✓</span>' : ''}
+                ${noDesignado ? '<span class="designated-badge">🚫</span>' : ''}
+            </div>
+            <small>${persona.relacion}</small>
+            ${persona.evaluado ? '<div class="evaluated-message">Ya evaluado</div>' : ''}
+            ${noDesignado ? '<div class="designated-message">No designado para evaluar</div>' : ''}
+        `;
+        
+        item.dataset.sap = persona.sap;
+        
+        // Solo permitir click si NO ha sido evaluado y SI está designado (para supervisores)
+        const puedeSeleccionar = !persona.evaluado && (persona.rol !== 'supervisor' || persona.designado !== false);
+        
+        if (puedeSeleccionar) {
+            item.addEventListener('click', () => {
+                seleccionarUsuario(persona);
+            });
+        } else {
+            item.style.cursor = 'not-allowed';
+        }
+        
+        usuarioContent.appendChild(item);
+    });
+}
+        function seleccionarUsuario(usuario) {
+            usuarioSeleccionado = usuario;
+            usuarioBtn.innerHTML = `<span>${usuario.nombre}</span><i>▼</i>`;
+            usuarioBtn.classList.add('active');
+            cerrarDropdown(usuarioContent);
+            
+            actualizarInfoSeleccionada();
+            verificarSeleccionCompleta();
+        }
+        function actualizarInfoSeleccionada() {
+            if (usuarioSeleccionado) {
+                const badgeClass = `role-badge role-${usuarioSeleccionado.rol}`;
+                
+                selectedInfo.innerHTML = `
+                    <h3>Información Seleccionada</h3>
+                    <div class="info-grid">
+                        <div class="info-card">
+                            <h4>Persona a evaluar</h4>
+                            <p>${usuarioSeleccionado.nombre} <span class="${badgeClass}">${usuarioSeleccionado.rol.toUpperCase()}</span></p>
+                        </div>
+                        <div class="info-card">
+                            <h4>Número SAP</h4>
+                            <p>${usuarioSeleccionado.sap}</p>
+                        </div>
+                        <div class="info-card">
+                            <h4>Relación</h4>
+                            <p>${usuarioSeleccionado.relacion}</p>
+                        </div>
+                    </div>
+                `;
+            } else {
+                selectedInfo.innerHTML = `
+                    <div class="empty-state">
+                        Selecciona una persona para evaluar y ver la información detallada
+                    </div>
+                `;
+            }
+        }
+function verificarSeleccionCompleta() {
+    // Verificar que hay un usuario seleccionado y que NO ha sido evaluado
+    const puedeContinuar = usuarioSeleccionado && !usuarioSeleccionado.evaluado;
+    continueBtn.classList.toggle('active', puedeContinuar);
+    continueBtn.disabled = !puedeContinuar;
+}
+        function cerrarDropdown(content) {
+            content.classList.remove('active');
+        }
+function abrirModalEvaluaciones() {
+    const modal = document.getElementById('evaluationsModal');
+    cargarEvaluacionesEnModal();
+    modal.style.display = 'flex';
+}
+
+function cerrarModalEvaluaciones() {
+    const modal = document.getElementById('evaluationsModal');
+    modal.style.display = 'none';
+}
+function cargarEvaluacionesEnModal() {
+    const container = document.getElementById('evaluationsTableContainer');
+    const countElement = document.getElementById('evaluationsCount');
+    
+    let evaluaciones = JSON.parse(localStorage.getItem('evaluaciones360')) || [];
+    
+    if (evaluaciones.length === 0) {
+        container.innerHTML = `
+            <div class="empty-evaluations">
+                <h3>No hay evaluaciones guardadas</h3>
+                <p>Realiza algunas evaluaciones para ver los resultados aquí</p>
+            </div>
+        `;
+        countElement.textContent = '0 evaluaciones encontradas';
+        return;
+    }
+    evaluaciones.sort((a, b) => new Date(b.fecha) - new Date(a.fecha));
+    
+    const tableHTML = `
+        <table class="evaluations-table">
+            <thead>
+                <tr>
+                    <th>Fecha</th>
+                    <th>Evaluador</th>
+                    <th>Evaluado</th>
+                    <th>Rol</th>
+                    <th>Promedio</th>
+                    <th>Relación</th>
+                </tr>
+            </thead>
+            <tbody>
+                ${evaluaciones.map(eval => `
+                    <tr>
+                        <td>${eval.fecha}</td>
+                        <td>${eval.evaluadorSAP}</td>
+                        <td>
+                            ${eval.evaluado?.nombre || eval.evaluadoNombre || 'N/A'}
+                            ${eval.evaluado?.rol ? `<span class="role-badge role-${eval.evaluado.rol}">${eval.evaluado.rol.toUpperCase()}</span>` : ''}
+                        </td>
+                        <td>${eval.evaluado?.rol || 'N/A'}</td>
+                        <td>
+                            <div class="rating-stars">
+                                ${generarEstrellas(eval.promedio)}
+                            </div>
+                            ${eval.promedio}/5
+                        </td>
+                        <td>${eval.relacion || 'N/A'}</td>
+                    </tr>
+                `).join('')}
+            </tbody>
+        </table>
+    `;
+    
+    container.innerHTML = tableHTML;
+    countElement.textContent = `${evaluaciones.length} evaluaciones encontradas`;
+}
+
+function generarEstrellas(promedio) {
+    const estrellasLlenas = Math.floor(promedio);
+    const mediaEstrella = promedio % 1 >= 0.5;
+    const estrellasVacias = 5 - estrellasLlenas - (mediaEstrella ? 1 : 0);
+    
+    let html = '';
+    for (let i = 0; i < estrellasLlenas; i++) {
+        html += '★';
+    }
+    if (mediaEstrella) {
+        html += '☆';
+    }
+    for (let i = 0; i < estrellasVacias; i++) {
+        html += '☆';
+    }
+    
+    return html;
+}
+function exportarAExcel() {
+    let evaluaciones = JSON.parse(localStorage.getItem('evaluaciones360')) || [];
+    
+    if (evaluaciones.length === 0) {
+        alert('No hay evaluaciones para exportar');
+        return;
+    }
+    const wb = XLSX.utils.book_new();
+    const datosDetallados = evaluaciones.map(eval => {
+        const fila = {
+            'Fecha': eval.fecha,
+            'Evaluador SAP': eval.evaluadorSAP,
+            'Evaluado SAP': eval.evaluado?.sap || eval.evaluadoSAP || 'N/A',
+            'Evaluado Nombre': eval.evaluado?.nombre || eval.evaluadoNombre || 'N/A',
+            'Rol Evaluado': eval.evaluado?.rol || 'N/A',
+            'Relación': eval.relacion || 'N/A'
+        };
+        preguntasEvaluacion.forEach(pregunta => {
+            const puntaje = eval.respuestas?.[pregunta.id] || 'N/A';
+            fila[`P${pregunta.id} - ${pregunta.categoria}`] = puntaje;
+        });
+        preguntasEvaluacion.forEach(pregunta => {
+            const claveComentario = `comentario_${pregunta.id}`;
+            const comentario = eval.respuestas?.[claveComentario] || '';
+            fila[`C${pregunta.id} - Comentario ${pregunta.categoria}`] = comentario;
+        });
+        
+        return fila;
+    });
+    
+    const wsDetallado = XLSX.utils.json_to_sheet(datosDetallados);
+    XLSX.utils.book_append_sheet(wb, wsDetallado, 'Evaluaciones Detalladas');
+    const datosComentarios = [];
+    
+    evaluaciones.forEach(eval => {
+        preguntasEvaluacion.forEach(pregunta => {
+            const claveComentario = `comentario_${pregunta.id}`;
+            const comentario = eval.respuestas?.[claveComentario];
+            const puntaje = eval.respuestas?.[pregunta.id] || 'N/A';
+            
+            if (comentario && comentario.trim() !== '') {
+                datosComentarios.push({
+                    'Fecha': eval.fecha,
+                    'Evaluador': eval.evaluadorSAP,
+                    'Evaluado': eval.evaluado?.nombre || eval.evaluadoNombre || 'N/A',
+                    'Rol': eval.evaluado?.rol || 'N/A',
+                    'Categoría': pregunta.categoria,
+                    'Pregunta': pregunta.texto,
+                    'Puntaje': puntaje,
+                    'Comentario': comentario,
+                    'Relación': eval.relacion || 'N/A'
+                });
+            }
+        });
+    });
+    
+    if (datosComentarios.length > 0) {
+        const wsComentarios = XLSX.utils.json_to_sheet(datosComentarios);
+        XLSX.utils.book_append_sheet(wb, wsComentarios, 'Comentarios');
+        
+        // Ajustar anchos para la hoja de comentarios
+        const columnWidthsComentarios = [
+            { wch: 20 }, // Fecha
+            { wch: 15 }, // Evaluador
+            { wch: 25 }, // Evaluado
+            { wch: 15 }, // Rol
+            { wch: 15 }, // Categoría
+            { wch: 50 }, // Pregunta
+            { wch: 10 }, // Puntaje
+            { wch: 60 }, // Comentario
+            { wch: 20 }  // Relación
+        ];
+        wsComentarios['!cols'] = columnWidthsComentarios;
+    }
+    
+    // Ajustar anchos para la hoja detallada
+    const baseColumns = 6; // Columnas base (Fecha, Evaluador, Evaluado, Rol, Relación)
+    const totalPreguntas = preguntasEvaluacion.length;
+    
+    const columnWidthsDetallado = [
+        { wch: 20 }, // Fecha
+        { wch: 15 }, // Evaluador SAP
+        { wch: 15 }, // Evaluado SAP
+        { wch: 25 }, // Evaluado Nombre
+        { wch: 15 }, // Rol Evaluado
+        { wch: 20 }  // Relación
+    ];
+    
+    // Agregar anchos para las columnas de preguntas (puntajes)
+    for (let i = 0; i < totalPreguntas; i++) {
+        columnWidthsDetallado.push({ wch: 12 }); // Columnas estrechas para puntajes
+    }
+    
+    // Agregar anchos para las columnas de comentarios
+    for (let i = 0; i < totalPreguntas; i++) {
+        columnWidthsDetallado.push({ wch: 40 }); // Columnas anchas para comentarios
+    }
+    
+    wsDetallado['!cols'] = columnWidthsDetallado;
+    const fecha = new Date().toISOString().split('T')[0];
+    XLSX.writeFile(wb, `evaluaciones_360_detalladas_${fecha}.xlsx`);
+}
+function setupEventListeners() {
+    excelIconBtn.addEventListener('click', () => {
+        excelFileInput.click();
+    });
+    
+excelFileInput.addEventListener('change', (e) => {
+    const archivo = e.target.files[0];
+    if (archivo) {
+        fileName.textContent = `Archivo: ${archivo.name}`;
+        uploadStatus.textContent = '⏳ Procesando archivo...';
+        uploadStatus.className = 'upload-status processing';
+        
+        procesarArchivoExcel(archivo)
+            .then(estructura => {
+                estructuraJerarquica = estructura;
+                
+                // Inicializar agentes designados después de cargar la estructura
+                inicializarAgentesDesignados();
+                
+                // Guardar en localStorage (con estructura limpia)
+                return guardarExcelEnLocalStorage(archivo, estructura);
+            })
+            .then(fileData => {
+                uploadStatus.textContent = '✅ Estructura cargada y guardada';
+                uploadStatus.className = 'upload-status success';
+                
+                const stats = `
+                    ${estructuraJerarquica.coordinadores.length} coordinadores, 
+                    ${estructuraJerarquica.supervisores.length} supervisores, 
+                    ${estructuraJerarquica.agentes.length} agentes
+                `;
+                hierarchyStats.textContent = stats;
+                hierarchyInfo.style.display = 'block';
+                
+                // Actualizar nombre del archivo
+                fileName.textContent = `Archivo: ${fileData.nombre} (Guardado)`;
+            })
+            .catch(error => {
+                uploadStatus.textContent = `❌ Error: ${error.message}`;
+                uploadStatus.className = 'upload-status error';
+                console.error('Error al procesar Excel:', error);
+            });
+    }
+});
+            usuarioBtn.addEventListener('click', () => {
+                if (!usuarioBtn.disabled) {
+                    usuarioContent.classList.toggle('active');
+                }
+            });
+            
+            document.addEventListener('click', (e) => {
+                if (!usuarioBtn.contains(e.target) && !usuarioContent.contains(e.target)) {
+                    usuarioContent.classList.remove('active');
+                }
+            });
+            resetBtn.addEventListener('click', () => {
+                usuarioSeleccionado = null;
+                usuarioBtn.innerHTML = `<span>Seleccionar Usuario</span><i>▼</i>`;
+                usuarioBtn.classList.remove('active');
+                actualizarInfoSeleccionada();
+                verificarSeleccionCompleta();
+            });
+            
+            continueBtn.addEventListener('click', () => {
+                if (usuarioSeleccionado) {
+                    selectionScreen.style.display = 'none';
+                    questionsScreen.style.display = 'block';
+                    iniciarEvaluacion();
+                }
+            });
+            
+            backBtn.addEventListener('click', () => {
+                confirmationScreen.style.display = 'none';
+                loginScreen.style.display = 'block';
+                employeeIdInput.value = '';
+            });
+        }
+
+        // Función para mostrar información de agentes designados (para debugging)
+function mostrarAgentesDesignados() {
+    const agentesDesignados = JSON.parse(localStorage.getItem('agentesDesignados')) || {};
+    
+    console.log("=== AGENTES DESIGNADOS ===");
+    if (Object.keys(agentesDesignados).length === 0) {
+        console.log("No hay agentes designados guardados");
+        return;
+    }
+    
+    Object.keys(agentesDesignados).forEach(supervisorSap => {
+        console.log(`Supervisor ${supervisorSap}:`, agentesDesignados[supervisorSap]);
+    });
+    
+    return agentesDesignados;
+}
+function handleLogin() {
+    const employeeId = employeeIdInput.value.trim();
+    
+    if (!employeeId) {
+        alert('Debes ingresar tu número de SAP');
+        return;
+    }
+    
+    if (!estructuraJerarquica) {
+        alert('Debes cargar un archivo Excel con la estructura organizacional');
+        return;
+    }
+
+    // Verificar si el SAP existe en la estructura
+    if (!existeSAPEnEstructura(employeeId)) {
+        employeeIdInput.value = "SAP no encontrado";
+        employeeIdInput.style.color = "#e53e3e";
+        employeeIdInput.style.fontWeight = "600";
+        employeeIdInput.style.textAlign = "center";
+        employeeIdInput.disabled = true;
+        accessBtn.disabled = true;
+        accessBtn.style.opacity = "0.5";
+        accessBtn.style.cursor = "not-allowed";
+        uploadStatus.textContent = '❌ El número de SAP no existe en la estructura';
+        uploadStatus.className = 'upload-status error';
+        
+        setTimeout(() => {
+            resetLoginInput();
+        }, 4000);
+        
+        return;
+    }
+
+    evaluadorSAP = employeeId;
+    
+    console.log("=== INICIO BÚSQUEDA ===");
+    console.log("SAP ingresado:", employeeId);
+    console.log("Estructura cargada:", estructuraJerarquica);
+    
+    // Primero verificar si es un agente y si está designado para evaluar a su supervisor
+    const evaluador = estructuraJerarquica.agentes.find(a => a.sap.toString() === employeeId.toString());
+    
+    if (evaluador) {
+        console.log("✅ Encontrado como AGENTE:", evaluador);
+        
+        // Verificar si el agente está designado para evaluar a su supervisor
+        if (evaluador.supervisor) {
+            const estaDesignado = puedeEvaluarSupervisor(employeeId, evaluador.supervisor.sap);
+            
+            if (!estaDesignado) {
+                // Agente NO designado - mostrar mensaje de "No tienes evaluaciones"
+                console.log(`❌ Agente ${employeeId} NO está designado para evaluar a supervisor ${evaluador.supervisor.sap}`);
+                
+                employeeIdInput.value = "No tienes evaluaciones";
+                employeeIdInput.style.color = "#e53e3e";
+                employeeIdInput.style.fontWeight = "600";
+                employeeIdInput.style.textAlign = "center";
+                employeeIdInput.disabled = true;
+                accessBtn.disabled = true;
+                accessBtn.style.opacity = "0.5";
+                accessBtn.style.cursor = "not-allowed";
+                uploadStatus.textContent = '❌ No estás designado para realizar evaluaciones';
+                uploadStatus.className = 'upload-status error';
+                
+                setTimeout(() => {
+                    resetLoginInput();
+                }, 4000);
+                
+                return;
+            } else {
+                console.log(`✅ Agente ${employeeId} ESTÁ designado para evaluar a supervisor ${evaluador.supervisor.sap}`);
+            }
+        } else {
+            console.log(`❌ Agente ${employeeId} no tiene supervisor asignado`);
+        }
+    } else {
+        console.log("ℹ️ No es agente, continuar con búsqueda normal");
+    }
+    
+    // Si es coordinador, supervisor, o agente designado, continuar normalmente
+    const personas = obtenerPersonasAEvaluar(employeeId, estructuraJerarquica);
+    console.log("=== RESULTADO BÚSQUEDA ===");
+    console.log("Personas encontradas:", personas);
+    
+    if (personas.length === 0) {
+        employeeIdInput.value = "No tienes evaluaciones";
+        employeeIdInput.style.color = "#e53e3e";
+        employeeIdInput.style.fontWeight = "600";
+        employeeIdInput.style.textAlign = "center";
+        employeeIdInput.disabled = true;
+        accessBtn.disabled = true;
+        accessBtn.style.opacity = "0.5";
+        accessBtn.style.cursor = "not-allowed";
+        uploadStatus.textContent = '❌ No se encontraron evaluaciones para tu número de SAP';
+        uploadStatus.className = 'upload-status error';
+        setTimeout(() => {
+            resetLoginInput();
+        }, 4000);
+        
+        return;
+    }
+    
+    usuarioBtn.disabled = false;
+    cargarPersonasAEvaluar(personas);
+    
+    loginScreen.style.display = 'none';
+    selectionScreen.style.display = 'block';
+}
+function resetLoginInput() {
+    employeeIdInput.value = "";
+    employeeIdInput.style.color = "#2d3748";
+    employeeIdInput.style.fontWeight = "500";
+    employeeIdInput.style.textAlign = "left";
+    employeeIdInput.disabled = false;
+    employeeIdInput.placeholder = "Ingresa tu número de identificación";
+    accessBtn.disabled = false;
+    accessBtn.style.opacity = "1";
+    accessBtn.style.cursor = "pointer";
+    uploadStatus.textContent = "";
+    uploadStatus.className = "";
+    employeeIdInput.focus();
+}
+        function iniciarEvaluacion() {
+            preguntaActual = 0;
+            respuestas = {};
+            mostrarPregunta();
+            actualizarProgreso();
+            actualizarBotonesNavegacion();
+        }
+
+        function mostrarPregunta() {
+            const pregunta = preguntasEvaluacion[preguntaActual];
+            const etiquetasCalificacion = ["Muy Bajo", "Bajo", "Regular", "Bueno", "Excelente"];
+
+            const estrellasHTML = `
+                <div class="stars-rating" id="starsRating-${pregunta.id}">
+                    ${Array.from({length: 5}, (_, i) => {
+                        const estrellaNumero = 5 - i; 
+                        const activo = respuestas[pregunta.id] === estrellaNumero ? 'active' : '';
+                        return `<div class="star ${activo}" data-value="${estrellaNumero}">★</div>`;
+                    }).join('')}
+                </div>
+            `;
+            
+            const etiquetasHTML = `
+                <div class="rating-labels" id="ratingLabels-${pregunta.id}">
+                    ${etiquetasCalificacion.map((etiqueta, index) => {
+                        const activo = respuestas[pregunta.id] === (index + 1) ? 'active' : '';
+                        return `<div class="rating-label ${activo}" data-value="${index + 1}">${etiqueta}</div>`;
+                    }).join('')}
+                </div>
+            `;
+            
+            const preguntaHTML = `
+                <div class="question-card">
+                    <div class="question-header">
+                        <div class="question-text">${pregunta.texto}</div>
+                        <div class="question-number">${preguntaActual + 1}</div>
+                    </div>
+                    
+                    <div class="rating-container">
+                        ${estrellasHTML}
+                        ${etiquetasHTML}
+                    </div>
+                    
+                    <div class="comments-section">
+                        <label for="comentario-${pregunta.id}">Comentarios adicionales (opcional):</label>
+                        <textarea id="comentario-${pregunta.id}" placeholder="Añade cualquier comentario que consideres relevante...">${respuestas[`comentario_${pregunta.id}`] || ''}</textarea>
+                    </div>
+                </div>
+            `;
+            
+            questionsContent.innerHTML = preguntaHTML;
+            const starsRating = document.getElementById(`starsRating-${pregunta.id}`);
+            const ratingLabels = document.getElementById(`ratingLabels-${pregunta.id}`);
+            
+            starsRating.querySelectorAll('.star').forEach(star => {
+                star.addEventListener('click', () => {
+                    const valor = parseInt(star.dataset.value);
+                    respuestas[pregunta.id] = valor;
+                    
+                    starsRating.querySelectorAll('.star').forEach(s => {
+                        const starValue = parseInt(s.dataset.value);
+                        s.classList.toggle('active', starValue <= valor);
+                    });
+                    
+                    ratingLabels.querySelectorAll('.rating-label').forEach(label => {
+                        const labelValue = parseInt(label.dataset.value);
+                        label.classList.toggle('active', labelValue === valor);
+                    });
+                    
+                    actualizarBotonesNavegacion();
+                });
+            });
+
+            ratingLabels.querySelectorAll('.rating-label').forEach(label => {
+                label.addEventListener('click', () => {
+                    const valor = parseInt(label.dataset.value);
+                    respuestas[pregunta.id] = valor;
+                    starsRating.querySelectorAll('.star').forEach(star => {
+                        const starValue = parseInt(star.dataset.value);
+                        star.classList.toggle('active', starValue <= valor);
+                    });
+
+                    ratingLabels.querySelectorAll('.rating-label').forEach(l => {
+                        const labelValue = parseInt(l.dataset.value);
+                        l.classList.toggle('active', labelValue === valor);
+                    });
+                    
+                    actualizarBotonesNavegacion();
+                });
+            });
+            
+            const textarea = document.getElementById(`comentario-${pregunta.id}`);
+            textarea.addEventListener('input', () => {
+                respuestas[`comentario_${pregunta.id}`] = textarea.value;
+            });
+        }
+
+        function actualizarProgreso() {
+            const progreso = ((preguntaActual + 1) / preguntasEvaluacion.length) * 100;
+            progressBar.style.width = `${progreso}%`;
+        }
+
+        function actualizarBotonesNavegacion() {
+            prevBtn.disabled = preguntaActual === 0;
+            const pregunta = preguntasEvaluacion[preguntaActual];
+            nextBtn.disabled = !respuestas[pregunta.id];
+            
+            if (preguntaActual === preguntasEvaluacion.length - 1) {
+                nextBtn.style.display = 'none';
+                submitBtn.style.display = 'flex';
+                submitBtn.disabled = !respuestas[pregunta.id];
+            } else {
+                nextBtn.style.display = 'flex';
+                submitBtn.style.display = 'none';
+            }
+        }
+
+        function siguientePregunta() {
+            if (preguntaActual < preguntasEvaluacion.length - 1) {
+                preguntaActual++;
+                mostrarPregunta();
+                actualizarProgreso();
+                actualizarBotonesNavegacion();
+            }
+        }
+
+        function preguntaAnterior() {
+            if (preguntaActual > 0) {
+                preguntaActual--;
+                mostrarPregunta();
+                actualizarProgreso();
+                actualizarBotonesNavegacion();
+            }
+        }
+function enviarEvaluacion() {
+    const evaluacionGuardada = guardarResultados();
+    
+    console.log("Evaluación guardada:", evaluacionGuardada);
+    console.log(`Evaluador ${evaluadorSAP} evaluó a ${usuarioSeleccionado.nombre} (${usuarioSeleccionado.rol})`);
+    
+    questionsScreen.style.display = 'none';
+    confirmationScreen.style.display = 'block';
+}
+
+        function setupQuestionsEventListeners() {
+            prevBtn.addEventListener('click', preguntaAnterior);
+            nextBtn.addEventListener('click', siguientePregunta);
+            submitBtn.addEventListener('click', enviarEvaluacion);
+        }
+function init() {
+    const excelGuardado = cargarExcelDesdeLocalStorage();
+    if (excelGuardado) {
+        estructuraJerarquica = excelGuardado.estructura;
+        fileName.textContent = `Archivo: ${excelGuardado.nombre} (Cargado automáticamente)`;
+        uploadStatus.textContent = '✅ Estructura cargada desde memoria';
+        uploadStatus.className = 'upload-status success';
+        inicializarAgentesDesignados();
+        mostrarAgentesDesignados();
+        
+        const stats = `
+            ${estructuraJerarquica.coordinadores.length} coordinadores, 
+            ${estructuraJerarquica.supervisores.length} supervisores, 
+            ${estructuraJerarquica.agentes.length} agentes
+        `;
+        hierarchyStats.textContent = stats;
+        hierarchyInfo.style.display = 'block';
+        
+        console.log('Excel cargado automáticamente desde localStorage');
+    }
+    
+    accessBtn.addEventListener('click', handleLogin);
+    employeeIdInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+            handleLogin();
+        }
+    });
+    document.getElementById('evaluationsIconBtn').addEventListener('click', abrirModalEvaluaciones);
+    document.getElementById('modalClose').addEventListener('click', cerrarModalEvaluaciones);
+    document.getElementById('exportExcelBtn').addEventListener('click', exportarAExcel);
+       document.getElementById('cacheIconBtn').addEventListener('click', borrarCache);
+    document.getElementById('evaluationsModal').addEventListener('click', function(e) {
+        if (e.target === this) {
+            cerrarModalEvaluaciones();
+        }
+    });
+    
+    setupEventListeners();
+    setupQuestionsEventListeners();
+    loginScreen.style.display = 'block';
+    selectionScreen.style.display = 'none';
+    questionsScreen.style.display = 'none';
+    confirmationScreen.style.display = 'none';
+}
+        init();
+    </script>
+</body>
+</html>
